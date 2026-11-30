@@ -6,6 +6,7 @@ import leadRouter from '@server/modules/lead/lead.routes.js';
 import companyRouter from '@server/modules/company/company.routes.js';
 import dealRouter from '@server/modules/deal/deal.routes.js';
 import taskRouter from '@server/modules/task/task.routes.js';
+import pipelineRouter from '@server/modules/pipeline/pipeline.routes.js';
 
 const router = Router();
 
@@ -15,5 +16,6 @@ router.use('/workspaces/:workspaceId/leads', leadRouter);
 router.use('/workspaces/:workspaceId/companies', companyRouter);
 router.use('/workspaces/:workspaceId/deals', dealRouter);
 router.use('/workspaces/:workspaceId/tasks', taskRouter);
+router.use('/workspaces/:workspaceId/pipelines', pipelineRouter);
 
 export default router;
