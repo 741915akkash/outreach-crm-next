@@ -24,6 +24,7 @@ export async function createWorkspace(context: ExecutionContext, { name }: Creat
     const workspace = await tx.workspace.create({
       data: {
         name: workspaceName,
+        organizationId: context.workspace.organizationId,
       },
     });
 

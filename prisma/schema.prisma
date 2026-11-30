@@ -27,6 +27,9 @@ model User {
   accounts    Account[]
   memberships Membership[]
 
+  organizationMemberships OrganizationMembership[]
+  ownedOrganization       Organization?            @relation("OrganizationOwner")
+
   @@unique([email])
   @@map("user")
 }
@@ -79,6 +82,180 @@ model Verification {
   @@map("verification")
 }
 
+enum OrganizationRole {
+  OWNER
+  ADMIN
+  MEMBER
+
+  @@map("organization_role")
+}
+
+model Organization {
+  id                           String   @id @default(cuid())
+  name                         String
+  ownerUserId                  String
+  currentBillingSubscriptionId String?  @unique
+  singletonKey                 Int      @default(1)
+  createdAt                    DateTime @default(now())
+  updatedAt                    DateTime @updatedAt
+
+  owner                      User                     @relation("OrganizationOwner", fields: [ownerUserId], references: [id], onDelete: Restrict)
+  memberships                OrganizationMembership[]
+  workspaces                 Workspace[]
+  billingCustomers           BillingCustomer[]
+  billingSubscriptions       BillingSubscription[]
+  currentBillingSubscription BillingSubscription?     @relation("CurrentOrganizationSubscription", fields: [currentBillingSubscriptionId, id], references: [id, organizationId], onDelete: Restrict)
+
+  @@unique([ownerUserId])
+  @@unique([currentBillingSubscriptionId, id])
+  @@unique([singletonKey])
+  @@map("organizations")
+}
+
+model OrganizationMembership {
+  id             String           @id @default(cuid())
+  organizationId String
+  userId         String
+  role           OrganizationRole @default(MEMBER)
+  createdAt      DateTime         @default(now())
+  updatedAt      DateTime         @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  user         User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([organizationId, userId])
+  @@index([userId])
+  @@map("organization_memberships")
+}
+
+enum BillingProvider {
+  STRIPE
+
+  @@map("billing_provider")
+}
+
+enum SubscriptionStatus {
+  INCOMPLETE
+  INCOMPLETE_EXPIRED
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  UNPAID
+  PAUSED
+
+  @@map("subscription_status")
+}
+
+enum BillingInterval {
+  MONTH
+  YEAR
+
+  @@map("billing_interval")
+}
+
+model SubscriptionPlan {
+  id          String   @id @default(cuid())
+  code        String   @unique
+  name        String
+  description String?
+  features    Json
+  limits      Json
+  isActive    Boolean  @default(true)
+  sortOrder   Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  prices        SubscriptionPlanPrice[]
+  subscriptions BillingSubscription[]
+
+  @@map("subscription_plans")
+}
+
+model SubscriptionPlanPrice {
+  id                 String          @id @default(cuid())
+  subscriptionPlanId String
+  provider           BillingProvider
+  providerPriceId    String
+  interval           BillingInterval
+  unitAmount         Int
+  currency           String          @default("usd")
+  isActive           Boolean         @default(true)
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  subscriptionPlan SubscriptionPlan @relation(fields: [subscriptionPlanId], references: [id], onDelete: Restrict)
+
+  subscriptions BillingSubscription[]
+
+  @@unique([provider, providerPriceId])
+  @@index([subscriptionPlanId, provider, interval])
+  @@index([subscriptionPlanId])
+  @@map("subscription_plan_prices")
+}
+
+model BillingCustomer {
+  id                 String          @id @default(cuid())
+  organizationId     String
+  provider           BillingProvider
+  providerCustomerId String
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  organization  Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  subscriptions BillingSubscription[]
+
+  @@unique([organizationId, provider])
+  @@unique([provider, providerCustomerId])
+  @@map("billing_customers")
+}
+
+model BillingSubscription {
+  id                      String @id @default(cuid())
+  organizationId          String
+  billingCustomerId       String
+  subscriptionPlanId      String
+  subscriptionPlanPriceId String
+
+  provider               BillingProvider
+  providerSubscriptionId String
+  status                 SubscriptionStatus
+
+  currentPeriodStart DateTime?
+  currentPeriodEnd   DateTime?
+  trialStart         DateTime?
+  trialEnd           DateTime?
+
+  cancelAtPeriodEnd Boolean   @default(false)
+  cancelAt          DateTime?
+  canceledAt        DateTime?
+  endedAt           DateTime?
+
+  // Snapshot of the purchased price
+  unitAmount Int
+  currency   String
+  interval   BillingInterval
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization           Organization  @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  currentForOrganization Organization? @relation("CurrentOrganizationSubscription")
+
+  billingCustomer BillingCustomer @relation(fields: [billingCustomerId], references: [id], onDelete: Restrict)
+
+  subscriptionPlan SubscriptionPlan @relation(fields: [subscriptionPlanId], references: [id], onDelete: Restrict)
+
+  subscriptionPlanPrice SubscriptionPlanPrice @relation(fields: [subscriptionPlanPriceId], references: [id], onDelete: Restrict)
+
+  @@unique([provider, providerSubscriptionId])
+  @@unique([id, organizationId])
+  @@index([organizationId, status])
+  @@index([billingCustomerId])
+  @@index([subscriptionPlanId])
+  @@map("billing_subscriptions")
+}
+
 // Multi - Tenancy Workspace
 
 enum WorkspaceRole {
@@ -90,10 +267,13 @@ enum WorkspaceRole {
 }
 
 model Workspace {
-  id        String   @id @default(cuid())
-  name      String
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  id             String   @id @default(cuid())
+  name           String
+  organizationId String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  organization Organization @relation(fields: [organizationId], references: [id], onDelete: Restrict)
 
   memberships  Membership[]
   leads        Lead[]

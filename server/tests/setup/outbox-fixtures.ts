@@ -4,6 +4,7 @@ import type { Prisma } from '@/generated/prisma/client.js';
 
 import { prisma } from '@server/shared/db/client.js';
 import { EVENT_NAMES } from '@server/shared/events/contracts/event-types.js';
+import { getTestOrganizationId } from './test-organization.js';
 
 interface TestOutboxEventOptions {
   eventName?: string;
@@ -16,13 +17,15 @@ interface TestOutboxEventOptions {
  * Creates an isolated workspace for an integration test.
  */
 export async function createTestWorkspace() {
+  const organizationId = await getTestOrganizationId();
+
   return prisma.workspace.create({
     data: {
       name: `Vitest Workspace ${randomUUID()}`,
+      organizationId,
     },
   });
 }
-
 /**
  * Creates an outbox event with sensible defaults.
  */
