@@ -43,7 +43,7 @@ Initial resource structure:
 
 ```text
 /api/v1/
-├── contacts/
+├── leads/
 ├── companies/
 ├── pipelines/
 ├── deals/
@@ -60,13 +60,13 @@ Workspace-specific resources should normally derive the workspace from the authe
 
 ## 4. HTTP Methods
 
-| Method | Purpose | Example |
-|---|---|---|
-| GET | Retrieve resources | `GET /contacts` |
-| POST | Create resource or perform an operation | `POST /contacts` |
-| PATCH | Partially update resource | `PATCH /contacts/123` |
-| PUT | Replace resource when full replacement is intended | `PUT /settings` |
-| DELETE | Delete resource | `DELETE /contacts/123` |
+| Method | Purpose                                            | Example             |
+| ------ | -------------------------------------------------- | ------------------- |
+| GET    | Retrieve resources                                 | `GET /leads`        |
+| POST   | Create resource or perform an operation            | `POST /leads`       |
+| PATCH  | Partially update resource                          | `PATCH /leads/123`  |
+| PUT    | Replace resource when full replacement is intended | `PUT /settings`     |
+| DELETE | Delete resource                                    | `DELETE /leads/123` |
 
 Prefer PATCH for ordinary updates.
 
@@ -93,7 +93,7 @@ Accept: application/json
 Example:
 
 ```http
-POST /api/v1/contacts
+POST /api/v1/leads
 ```
 
 ```json
@@ -212,19 +212,19 @@ Rules:
 
 ## 9. HTTP Status Codes
 
-| Status | Meaning | Example |
-|---|---|---|
-| 200 | OK | Resource retrieved or updated |
-| 201 | Created | Resource created |
-| 204 | No Content | Resource deleted |
-| 400 | Bad Request | Invalid request structure |
-| 401 | Unauthorized | Missing or invalid authentication |
-| 403 | Forbidden | Insufficient permissions |
-| 404 | Not Found | Resource does not exist or is inaccessible |
-| 409 | Conflict | Duplicate or conflicting operation |
-| 422 | Unprocessable Entity | Business rule violation |
-| 429 | Too Many Requests | Rate limit exceeded |
-| 500 | Internal Server Error | Unexpected server failure |
+| Status | Meaning               | Example                                    |
+| ------ | --------------------- | ------------------------------------------ |
+| 200    | OK                    | Resource retrieved or updated              |
+| 201    | Created               | Resource created                           |
+| 204    | No Content            | Resource deleted                           |
+| 400    | Bad Request           | Invalid request structure                  |
+| 401    | Unauthorized          | Missing or invalid authentication          |
+| 403    | Forbidden             | Insufficient permissions                   |
+| 404    | Not Found             | Resource does not exist or is inaccessible |
+| 409    | Conflict              | Duplicate or conflicting operation         |
+| 422    | Unprocessable Entity  | Business rule violation                    |
+| 429    | Too Many Requests     | Rate limit exceeded                        |
+| 500    | Internal Server Error | Unexpected server failure                  |
 
 Use these consistently across all resource endpoints.
 
@@ -235,7 +235,7 @@ All collection endpoints that may return large datasets should support paginatio
 Use offset-based pagination initially.
 
 ```http
-GET /api/v1/contacts?page=1&limit=20
+GET /api/v1/leads?page=1&limit=20
 ```
 
 Response:
@@ -274,8 +274,8 @@ Use query parameters for collection filtering.
 Examples:
 
 ```http
-GET /api/v1/contacts?search=john
-GET /api/v1/contacts?companyId=42
+GET /api/v1/leads?search=john
+GET /api/v1/leads?companyId=42
 GET /api/v1/deals?stageId=5
 GET /api/v1/tasks?status=OPEN
 ```
@@ -283,7 +283,7 @@ GET /api/v1/tasks?status=OPEN
 Sorting:
 
 ```http
-GET /api/v1/contacts?sortBy=createdAt&sortOrder=desc
+GET /api/v1/leads?sortBy=createdAt&sortOrder=desc
 ```
 
 Rules:
@@ -315,7 +315,7 @@ Use nested endpoints when the relationship is useful and the operation belongs t
 Examples:
 
 ```text
-GET /api/v1/contacts/123/activities
+GET /api/v1/leads/123/activities
 GET /api/v1/deals/123/tasks
 ```
 
@@ -353,7 +353,7 @@ For operations where retries could create duplicate effects, consider supporting
 Example:
 
 ```http
-POST /api/v1/contacts
+POST /api/v1/leads
 Idempotency-Key: unique-request-key
 ```
 
@@ -364,7 +364,7 @@ Do not build full idempotency infrastructure immediately. Introduce it when exte
 Use URL-based versioning:
 
 ```text
-/api/v1/contacts
+/api/v1/leads
 ```
 
 Rules:
@@ -393,16 +393,16 @@ Documentation should describe:
 
 **Documentation must be created and updated as each module's API is implemented.**
 
-| Module | Documentation work |
-|---|---|
-| API foundation | Shared conventions and schemas |
-| Contacts | Contact endpoints and contracts |
-| Companies | Company endpoints and contracts |
-| Pipelines | Pipeline and stage endpoints |
-| Deals | Deal operations and transitions |
-| Tasks | Task endpoints and assignment |
-| Activities | Activity endpoints and types |
-| Workspaces | Workspace and invitation endpoints |
+| Module         | Documentation work                 |
+| -------------- | ---------------------------------- |
+| API foundation | Shared conventions and schemas     |
+| leads          | Contact endpoints and contracts    |
+| Companies      | Company endpoints and contracts    |
+| Pipelines      | Pipeline and stage endpoints       |
+| Deals          | Deal operations and transitions    |
+| Tasks          | Task endpoints and assignment      |
+| Activities     | Activity endpoints and types       |
+| Workspaces     | Workspace and invitation endpoints |
 
 Do not postpone all API documentation until production release.
 
@@ -468,18 +468,18 @@ Use Vitest for service/API testing and end-to-end tests for critical workflows.
 
 ## 19. Implementation Order and Acceptance Criteria
 
-| Order | Work | Priority |
-|---|---|---|
-| 1 | Establish `/api/v1` structure | P0 |
-| 2 | Standardize success and error responses | P0 |
-| 3 | Establish request validation conventions | P0 |
-| 4 | Establish authentication and workspace resolution | P0 |
-| 5 | Establish application error mapping | P0 |
-| 6 | Standardize pagination | P0 |
-| 7 | Standardize filtering and sorting | P0 |
-| 8 | Document each module using OpenAPI as it is built | P0 |
-| 9 | Introduce idempotency where needed | P2 |
-| 10 | Introduce cursor pagination if required | P2 |
+| Order | Work                                              | Priority |
+| ----- | ------------------------------------------------- | -------- |
+| 1     | Establish `/api/v1` structure                     | P0       |
+| 2     | Standardize success and error responses           | P0       |
+| 3     | Establish request validation conventions          | P0       |
+| 4     | Establish authentication and workspace resolution | P0       |
+| 5     | Establish application error mapping               | P0       |
+| 6     | Standardize pagination                            | P0       |
+| 7     | Standardize filtering and sorting                 | P0       |
+| 8     | Document each module using OpenAPI as it is built | P0       |
+| 9     | Introduce idempotency where needed                | P2       |
+| 10    | Introduce cursor pagination if required           | P2       |
 
 The API architecture is established when:
 

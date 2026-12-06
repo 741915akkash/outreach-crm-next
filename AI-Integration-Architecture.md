@@ -91,12 +91,12 @@ type Actor =
   | { type: 'SYSTEM'; id: string };
 ```
 
-| Actor | Represents |
-|---|---|
-| USER | Human CRM user |
-| AGENT | AI agent |
-| INTEGRATION | External application |
-| SYSTEM | Internal background process |
+| Actor       | Represents                  |
+| ----------- | --------------------------- |
+| USER        | Human CRM user              |
+| AGENT       | AI agent                    |
+| INTEGRATION | External application        |
+| SYSTEM      | Internal background process |
 
 Agent and integration identities must not impersonate human users.
 
@@ -158,18 +158,18 @@ Agents receive explicitly granted capabilities.
 
 Example permissions:
 
-| Permission | Capability |
-|---|---|
-| `contacts:read` | Read contacts |
-| `contacts:create` | Create contacts |
-| `contacts:update` | Update contacts |
-| `companies:read` | Read companies |
-| `deals:read` | Read deals |
-| `deals:create` | Create deals |
-| `deals:update` | Update deals |
-| `tasks:read` | Read tasks |
-| `tasks:create` | Create tasks |
-| `tasks:update` | Update tasks |
+| Permission          | Capability        |
+| ------------------- | ----------------- |
+| `leads:read`        | Read leads        |
+| `leads:create`      | Create leads      |
+| `leads:update`      | Update leads      |
+| `companies:read`    | Read companies    |
+| `deals:read`        | Read deals        |
+| `deals:create`      | Create deals      |
+| `deals:update`      | Update deals      |
+| `tasks:read`        | Read tasks        |
+| `tasks:create`      | Create tasks      |
+| `tasks:update`      | Update tasks      |
 | `activities:create` | Record activities |
 
 These are examples of a permission naming convention, not an immediate implementation requirement.
@@ -281,7 +281,7 @@ MCP can expose three categories of capabilities.
 
 **Tools — Authorized operations**
 
-- Search contacts.
+- Search leads.
 - Create contact.
 - Update contact.
 - Create deal.
@@ -463,10 +463,7 @@ Example:
 ```json
 {
   "url": "https://example.com/webhooks/crm",
-  "events": [
-    "contact.created",
-    "deal.stage_changed"
-  ]
+  "events": ["contact.created", "deal.stage_changed"]
 }
 ```
 
@@ -530,20 +527,20 @@ The CRM does not need to understand how an external workflow is designed or exec
 
 This architecture is for future implementation, after the REST API and application service foundation are stable.
 
-| Order | Work | Priority |
-|---|---|---|
-| 1 | Finalize actor and execution context contracts | P0 |
-| 2 | Design agent identity and workspace association | P1 |
-| 3 | Implement agent authentication and credentials | P1 |
-| 4 | Implement granular agent permissions | P1 |
-| 5 | Add actor attribution to audit records | P1 |
-| 6 | Implement MCP read tools | P1 |
-| 7 | Implement authorized MCP mutation tools | P1 |
-| 8 | Establish domain events and transactional outbox | P1 |
-| 9 | Implement webhook subscriptions | P2 |
-| 10 | Implement delivery retries and monitoring | P2 |
-| 11 | Add approval requirements for sensitive actions | P2 |
-| 12 | Integrate external workflow automation | P2 |
+| Order | Work                                             | Priority |
+| ----- | ------------------------------------------------ | -------- |
+| 1     | Finalize actor and execution context contracts   | P0       |
+| 2     | Design agent identity and workspace association  | P1       |
+| 3     | Implement agent authentication and credentials   | P1       |
+| 4     | Implement granular agent permissions             | P1       |
+| 5     | Add actor attribution to audit records           | P1       |
+| 6     | Implement MCP read tools                         | P1       |
+| 7     | Implement authorized MCP mutation tools          | P1       |
+| 8     | Establish domain events and transactional outbox | P1       |
+| 9     | Implement webhook subscriptions                  | P2       |
+| 10    | Implement delivery retries and monitoring        | P2       |
+| 11    | Add approval requirements for sensitive actions  | P2       |
+| 12    | Integrate external workflow automation           | P2       |
 
 The architecture is established when:
 

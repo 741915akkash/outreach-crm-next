@@ -9,7 +9,7 @@ const subscriptionPlans = [
     description: 'For individuals getting started with CRM.',
     features: {
       crm: {
-        contacts: true,
+        leads: true,
         companies: true,
         deals: true,
         pipelines: true,
@@ -35,7 +35,7 @@ const subscriptionPlans = [
     limits: {
       workspaces: 1,
       membersPerWorkspace: 2,
-      contactsPerWorkspace: 500,
+      leadsPerWorkspace: 500,
       companiesPerWorkspace: 100,
       dealsPerWorkspace: 100,
       pipelinesPerWorkspace: 1,
@@ -49,7 +49,7 @@ const subscriptionPlans = [
     description: 'For small teams and agencies.',
     features: {
       crm: {
-        contacts: true,
+        leads: true,
         companies: true,
         deals: true,
         pipelines: true,
@@ -75,7 +75,7 @@ const subscriptionPlans = [
     limits: {
       workspaces: 3,
       membersPerWorkspace: 5,
-      contactsPerWorkspace: 5000,
+      leadsPerWorkspace: 5000,
       companiesPerWorkspace: 2000,
       dealsPerWorkspace: 2000,
       pipelinesPerWorkspace: 5,
@@ -89,7 +89,7 @@ const subscriptionPlans = [
     description: 'For growing organizations and teams.',
     features: {
       crm: {
-        contacts: true,
+        leads: true,
         companies: true,
         deals: true,
         pipelines: true,
@@ -115,7 +115,7 @@ const subscriptionPlans = [
     limits: {
       workspaces: 10,
       membersPerWorkspace: 20,
-      contactsPerWorkspace: 25000,
+      leadsPerWorkspace: 25000,
       companiesPerWorkspace: 10000,
       dealsPerWorkspace: 10000,
       pipelinesPerWorkspace: 20,
