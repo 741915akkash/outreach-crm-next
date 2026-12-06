@@ -1,13 +1,4 @@
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  Clock3,
-  Handshake,
-  MoreHorizontal,
-  Plus,
-  TrendingUp,
-  Users,
-} from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, Clock3, Handshake, MoreHorizontal, Plus, TrendingUp, Users } from 'lucide-react';
 
 const stats = [
   {
@@ -91,12 +82,8 @@ export default function DashboardPage() {
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
           <p className="text-sm text-gray-500">Monday, November 3, 2026</p>
-          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-gray-900">
-            Good morning, Akash
-          </h1>
-          <p className="mt-1 text-sm text-gray-500">
-            Here&apos;s what&apos;s happening with your workspace today.
-          </p>
+          <h1 className="mt-1 text-2xl font-semibold tracking-tight text-gray-900">Good morning, Akash</h1>
+          <p className="mt-1 text-sm text-gray-500">Here&apos;s what&apos;s happening with your workspace today.</p>
         </div>
 
         <button className="inline-flex h-10 items-center justify-center gap-2 rounded-lg bg-emerald-600 px-4 text-sm font-medium text-white shadow-sm transition hover:bg-emerald-700">
@@ -112,23 +99,16 @@ export default function DashboardPage() {
           const ChangeIcon = stat.positive ? ArrowUpRight : ArrowDownRight;
 
           return (
-            <div
-              key={stat.label}
-              className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm"
-            >
+            <div key={stat.label} className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
               <div className="flex items-center justify-between">
-                <p className="text-sm font-medium text-gray-500">
-                  {stat.label}
-                </p>
+                <p className="text-sm font-medium text-gray-500">{stat.label}</p>
                 <div className="flex size-9 items-center justify-center rounded-lg bg-emerald-50 text-emerald-700">
                   <Icon className="size-[18px]" />
                 </div>
               </div>
 
               <div className="mt-4 flex items-end justify-between">
-                <p className="text-2xl font-semibold tracking-tight text-gray-900 tabular-nums">
-                  {stat.value}
-                </p>
+                <p className="text-2xl font-semibold tracking-tight text-gray-900 tabular-nums">{stat.value}</p>
                 <span
                   className={`inline-flex items-center gap-1 text-xs font-medium ${stat.positive ? 'text-emerald-700' : 'text-red-600'}`}
                 >
@@ -136,9 +116,7 @@ export default function DashboardPage() {
                   {stat.change}
                 </span>
               </div>
-              <p className="mt-1 text-xs text-gray-400">
-                Compared to last month
-              </p>
+              <p className="mt-1 text-xs text-gray-400">Compared to last month</p>
             </div>
           );
         })}
@@ -150,12 +128,8 @@ export default function DashboardPage() {
         <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm xl:col-span-2">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-gray-900">
-                Pipeline overview
-              </h2>
-              <p className="mt-1 text-sm text-gray-500">
-                Your deal performance this month
-              </p>
+              <h2 className="text-base font-semibold text-gray-900">Pipeline overview</h2>
+              <p className="mt-1 text-sm text-gray-500">Your deal performance this month</p>
             </div>
             <button className="rounded-lg p-2 text-gray-400 transition hover:bg-gray-50 hover:text-gray-700">
               <MoreHorizontal className="size-5" />
@@ -186,14 +160,9 @@ export default function DashboardPage() {
             ].map((stage) => (
               <div key={stage.label}>
                 <p className="text-sm text-gray-500">{stage.label}</p>
-                <p className="mt-2 text-2xl font-semibold text-gray-900">
-                  {stage.value}
-                </p>
+                <p className="mt-2 text-2xl font-semibold text-gray-900">{stage.value}</p>
                 <div className="mt-3 h-2 overflow-hidden rounded-full bg-gray-100">
-                  <div
-                    className={`h-full rounded-full ${stage.color}`}
-                    style={{ width: stage.width }}
-                  />
+                  <div className={`h-full rounded-full ${stage.color}`} style={{ width: stage.width }} />
                 </div>
               </div>
             ))}
@@ -201,16 +170,10 @@ export default function DashboardPage() {
 
           <div className="mt-8 flex items-center justify-between rounded-lg bg-gray-50 p-4">
             <div>
-              <p className="text-sm font-medium text-gray-900">
-                Total pipeline value
-              </p>
-              <p className="mt-1 text-xs text-gray-500">
-                Across all active deals
-              </p>
+              <p className="text-sm font-medium text-gray-900">Total pipeline value</p>
+              <p className="mt-1 text-xs text-gray-500">Across all active deals</p>
             </div>
-            <p className="text-xl font-semibold text-gray-900 tabular-nums">
-              ₹12,45,000
-            </p>
+            <p className="text-xl font-semibold text-gray-900 tabular-nums">₹12,45,000</p>
           </div>
         </section>
 
@@ -218,14 +181,10 @@ export default function DashboardPage() {
         <section className="rounded-xl border border-gray-200 bg-white p-5 shadow-sm">
           <div className="flex items-center justify-between">
             <div>
-              <h2 className="text-base font-semibold text-gray-900">
-                Upcoming tasks
-              </h2>
+              <h2 className="text-base font-semibold text-gray-900">Upcoming tasks</h2>
               <p className="mt-1 text-sm text-gray-500">Your pending work</p>
             </div>
-            <button className="text-sm font-medium text-emerald-700 hover:text-emerald-800">
-              View all
-            </button>
+            <button className="text-sm font-medium text-emerald-700 hover:text-emerald-800">View all</button>
           </div>
 
           <div className="mt-5 space-y-4">
@@ -251,13 +210,8 @@ export default function DashboardPage() {
                 color: 'border-violet-500',
               },
             ].map((task) => (
-              <div
-                key={task.title}
-                className={`border-l-2 ${task.color} py-1 pl-3`}
-              >
-                <p className="text-sm font-medium text-gray-800">
-                  {task.title}
-                </p>
+              <div key={task.title} className={`border-l-2 ${task.color} py-1 pl-3`}>
+                <p className="text-sm font-medium text-gray-800">{task.title}</p>
                 <p className="mt-1 text-xs text-gray-500">{task.detail}</p>
               </div>
             ))}
@@ -269,58 +223,37 @@ export default function DashboardPage() {
       <section className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-gray-100 px-5 py-4">
           <div>
-            <h2 className="text-base font-semibold text-gray-900">
-              Recent leads
-            </h2>
-            <p className="mt-1 text-sm text-gray-500">
-              Recently added contacts to your workspace
-            </p>
+            <h2 className="text-base font-semibold text-gray-900">Recent leads</h2>
+            <p className="mt-1 text-sm text-gray-500">Recently added leads to your workspace</p>
           </div>
-          <button className="text-sm font-medium text-emerald-700 hover:text-emerald-800">
-            View all leads
-          </button>
+          <button className="text-sm font-medium text-emerald-700 hover:text-emerald-800">View all leads</button>
         </div>
 
         <div className="overflow-x-auto">
           <table className="w-full min-w-[640px] text-left">
             <thead className="bg-gray-50">
               <tr>
-                {['Name', 'Company', 'Email', 'Status', 'Added'].map(
-                  (heading) => (
-                    <th
-                      key={heading}
-                      className="px-5 py-3 text-xs font-semibold text-gray-500"
-                    >
-                      {heading}
-                    </th>
-                  ),
-                )}
+                {['Name', 'Company', 'Email', 'Status', 'Added'].map((heading) => (
+                  <th key={heading} className="px-5 py-3 text-xs font-semibold text-gray-500">
+                    {heading}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-100">
               {recentLeads.map((lead) => (
                 <tr key={lead.email} className="transition hover:bg-gray-50/70">
                   <td className="px-5 py-4">
-                    <p className="text-sm font-medium text-gray-900">
-                      {lead.name}
-                    </p>
+                    <p className="text-sm font-medium text-gray-900">{lead.name}</p>
                   </td>
-                  <td className="px-5 py-4 text-sm text-gray-600">
-                    {lead.company}
-                  </td>
-                  <td className="px-5 py-4 text-sm text-gray-500">
-                    {lead.email}
-                  </td>
+                  <td className="px-5 py-4 text-sm text-gray-600">{lead.company}</td>
+                  <td className="px-5 py-4 text-sm text-gray-500">{lead.email}</td>
                   <td className="px-5 py-4">
-                    <span
-                      className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[lead.status]}`}
-                    >
+                    <span className={`rounded-full px-2.5 py-1 text-xs font-medium ${statusStyles[lead.status]}`}>
                       {lead.status}
                     </span>
                   </td>
-                  <td className="px-5 py-4 text-sm text-gray-500">
-                    {lead.date}
-                  </td>
+                  <td className="px-5 py-4 text-sm text-gray-500">{lead.date}</td>
                 </tr>
               ))}
             </tbody>
