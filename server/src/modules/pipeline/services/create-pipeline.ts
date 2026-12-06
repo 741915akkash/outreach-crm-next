@@ -14,12 +14,14 @@ import { writeOutboxEvent } from '@server/shared/events/outbox/outbox-writer.js'
 import { resolveEntitlements } from '@server/shared/entitlements/resolver/entitlement-resolver.js';
 import { lockWorkspaceForEntitlementCheck } from '@server/shared/entitlements/locks/entitlement-lock.js';
 import { checkWorkspaceLimit } from '@server/shared/entitlements/guards/limit-enforcement.js';
+import { assertFeatureEnabled } from '@server/shared/entitlements/guards/feature-enforcement.js';
 
 export async function createPipeline(context: ExecutionContext, input: CreatePipelineInput) {
   const workspaceId = context.workspace.workspaceId;
   const organizationId = context.workspace.organizationId;
 
   const entitlements = await resolveEntitlements(organizationId);
+assertFeatureEnabled(entitlements, 'crm.pipelines');
 
   try {
     return await prisma.$transaction(async (tx) => {

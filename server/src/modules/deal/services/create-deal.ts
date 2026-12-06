@@ -11,11 +11,31 @@ import { EVENT_NAMES } from '@server/shared/events/contracts/event-types.js';
 import { createEvent } from '@server/shared/events/factory/event-factory.js';
 import { writeOutboxEvent } from '@server/shared/events/outbox/outbox-writer.js';
 
+import { resolveEntitlements } from '@server/shared/entitlements/resolver/entitlement-resolver.js';
+import { lockWorkspaceForEntitlementCheck } from '@server/shared/entitlements/locks/entitlement-lock.js';
+import { checkWorkspaceLimit } from '@server/shared/entitlements/guards/limit-enforcement.js';
+import { assertFeatureEnabled } from '@server/shared/entitlements/guards/feature-enforcement.js';
+
 export async function createDeal(context: ExecutionContext, input: CreateDealInput) {
   const workspaceId = context.workspace.workspaceId;
+  const organizationId = context.workspace.organizationId;
+
+  const entitlements = await resolveEntitlements(organizationId);
+assertFeatureEnabled(entitlements, 'crm.deals');
 
   try {
     return await prisma.$transaction(async (tx) => {
+      // Serialize quota-consuming operations in this workspace.
+      await lockWorkspaceForEntitlementCheck(tx, workspaceId);
+
+      // Enforce the workspace deal limit.
+      await checkWorkspaceLimit({
+        tx,
+        workspaceId,
+        entitlements,
+        limit: 'dealsPerWorkspace',
+      });
+
       // Validate pipeline belongs to the current workspace.
       const pipeline = await tx.pipeline.findFirst({
         where: {

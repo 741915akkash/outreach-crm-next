@@ -1,4 +1,8 @@
 import { prisma } from '@server/shared/db/client.js';
+import {
+  lockOrganizationForEntitlementCheck,
+  lockWorkspaceForEntitlementCheck,
+} from '@server/shared/entitlements/locks/entitlement-lock.js';
 
 type BootstrapWorkspaceInput = {
   userId: string;
@@ -48,7 +52,10 @@ export async function bootstrapWorkspace({ userId, userName }: BootstrapWorkspac
       },
     });
 
-    // 4. Create organization ownership.
+    // 4. Lock the newly created organization.
+    await lockOrganizationForEntitlementCheck(tx, organization.id);
+
+    // 5. Create organization ownership.
     await tx.organizationMembership.create({
       data: {
         organizationId: organization.id,
@@ -57,7 +64,7 @@ export async function bootstrapWorkspace({ userId, userName }: BootstrapWorkspac
       },
     });
 
-    // 5. Create the initial workspace.
+    // 6. Create the initial workspace.
     const workspace = await tx.workspace.create({
       data: {
         name: workspaceName,
@@ -65,7 +72,10 @@ export async function bootstrapWorkspace({ userId, userName }: BootstrapWorkspac
       },
     });
 
-    // 6. Create workspace ownership.
+    // 7. Lock the newly created workspace.
+    await lockWorkspaceForEntitlementCheck(tx, workspace.id);
+
+    // 8. Create workspace ownership.
     await tx.membership.create({
       data: {
         userId,
