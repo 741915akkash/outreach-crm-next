@@ -10,7 +10,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "db:migrate:test": "node server/tests/integration/migrate-test-db.ts",
+    "test:integration": "npm run db:migrate:test && vitest run --config vitest.integration.config.ts",
     "dev:api": "npm --prefix server run dev",
     "build:api": "npm --prefix server run build",
     "start:api": "npm --prefix server run start"
