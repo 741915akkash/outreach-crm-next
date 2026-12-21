@@ -48,6 +48,7 @@ interface TestFixture {
   planId: string;
   priceId: string;
   customerId: string;
+  customerCreated: boolean;
   subscriptionId: string;
   bucketId: string;
 }
@@ -56,7 +57,9 @@ describe('API Usage Reservation Integration', () => {
   let fixture: TestFixture | undefined;
 
   beforeAll(async () => {
-    const databases = await prisma.$queryRaw<{ databaseName: string }[]>`SELECT current_database() AS "databaseName"`;
+    const databases = await prisma.$queryRaw<{ databaseName: string }[]>`
+      SELECT current_database() AS "databaseName"
+    `;
 
     if (databases[0]?.databaseName !== 'outreach_crm_test') {
       throw new Error(`Unsafe database connection: expected outreach_crm_test, got ${databases[0]?.databaseName}`);
@@ -102,13 +105,26 @@ describe('API Usage Reservation Integration', () => {
         },
       });
 
-      const customer = await tx.billingCustomer.create({
-        data: {
-          organizationId,
-          provider: 'STRIPE',
-          providerCustomerId: `customer_${randomUUID()}`,
+      const existingCustomer = await tx.billingCustomer.findUnique({
+        where: {
+          organizationId_provider: {
+            organizationId,
+            provider: 'STRIPE',
+          },
         },
       });
+
+      const customer =
+        existingCustomer ??
+        (await tx.billingCustomer.create({
+          data: {
+            organizationId,
+            provider: 'STRIPE',
+            providerCustomerId: `customer_${randomUUID()}`,
+          },
+        }));
+
+      const customerCreated = existingCustomer === null;
 
       const startedAt = new Date('2026-11-01T10:00:00.000Z');
 
@@ -157,6 +173,7 @@ describe('API Usage Reservation Integration', () => {
         planId: plan.id,
         priceId: price.id,
         customerId: customer.id,
+        customerCreated,
         subscriptionId: subscription.id,
         bucketId: bucket.id,
       };
@@ -192,9 +209,11 @@ describe('API Usage Reservation Integration', () => {
         where: { id: currentFixture.subscriptionId },
       });
 
-      await tx.billingCustomer.delete({
-        where: { id: currentFixture.customerId },
-      });
+      if (currentFixture.customerCreated) {
+        await tx.billingCustomer.delete({
+          where: { id: currentFixture.customerId },
+        });
+      }
 
       await tx.subscriptionPlanPrice.delete({
         where: { id: currentFixture.priceId },
@@ -415,4 +434,3 @@ describe('API Usage Reservation Integration', () => {
     expect(bucket.reservedRequests).toBe(0);
   });
 });
-
