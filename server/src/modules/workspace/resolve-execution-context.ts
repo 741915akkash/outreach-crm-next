@@ -30,6 +30,7 @@ export async function resolveExecutionContext({
     actor,
     workspace: {
       workspaceId: membership.workspaceId,
+      organizationId: membership.workspace.organizationId,
       role: membership.role,
     },
     requestId,

@@ -11,11 +11,29 @@ import { EVENT_NAMES } from '@server/shared/events/contracts/event-types.js';
 import { createEvent } from '@server/shared/events/factory/event-factory.js';
 import { writeOutboxEvent } from '@server/shared/events/outbox/outbox-writer.js';
 
+import { resolveEntitlements } from '@server/shared/entitlements/resolver/entitlement-resolver.js';
+import { lockWorkspaceForEntitlementCheck } from '@server/shared/entitlements/locks/entitlement-lock.js';
+import { checkWorkspaceLimit } from '@server/shared/entitlements/guards/limit-enforcement.js';
+import { assertFeatureEnabled } from '@server/shared/entitlements/guards/feature-enforcement.js';
+
 export async function createCompany(context: ExecutionContext, input: CreateCompanyInput) {
   const workspaceId = context.workspace.workspaceId;
+  const organizationId = context.workspace.organizationId;
+
+  const entitlements = await resolveEntitlements(organizationId);
+  assertFeatureEnabled(entitlements, 'crm.companies');
 
   try {
     return await prisma.$transaction(async (tx) => {
+      await lockWorkspaceForEntitlementCheck(tx, workspaceId);
+
+      await checkWorkspaceLimit({
+        tx,
+        workspaceId,
+        entitlements,
+        limit: 'companiesPerWorkspace',
+      });
+
       const company = await tx.company.create({
         data: {
           workspaceId,

@@ -1,6 +1,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { randomUUID } from 'node:crypto';
 
+import { getTestOrganizationId } from '../../setup/test-organization.js';
 import { prisma } from '@server/shared/db/client.js';
 
 describe('Test database connection', () => {
@@ -23,9 +24,12 @@ describe('Test database connection', () => {
   });
 
   it('can create and delete an isolated workspace', async () => {
+    const organizationId = await getTestOrganizationId();
+
     const workspace = await prisma.workspace.create({
       data: {
         name: `Vitest ${randomUUID()}`,
+        organizationId,
       },
     });
 

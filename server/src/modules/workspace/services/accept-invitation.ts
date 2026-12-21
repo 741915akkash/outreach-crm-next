@@ -4,6 +4,7 @@ import type { AuthenticatedContext } from '@server/shared/context/execution-cont
 import { prisma } from '@server/shared/db/client.js';
 import { AppError } from '@server/shared/errors/app-error.js';
 import { ERROR_CODES } from '@server/shared/errors/error-codes.js';
+import { lockWorkspaceForEntitlementCheck } from '@server/shared/entitlements/locks/entitlement-lock.js';
 
 type AcceptInvitationInput = {
   token: string;
@@ -50,14 +51,31 @@ export async function acceptInvitation(context: AuthenticatedContext, { token }:
       throw new AppError(ERROR_CODES.NOT_FOUND, 'Invitation is invalid or expired.', 404);
     }
 
-    if (invitation.email.trim().toLowerCase() !== normalizedEmail) {
+    // Serialize acceptance with invitation creation, revocation and other seat changes.
+    await lockWorkspaceForEntitlementCheck(tx, invitation.workspaceId);
+
+    // Re-read after acquiring the lock because another transaction may have changed it.
+    const currentInvitation = await tx.invitation.findUnique({
+      where: { id: invitation.id },
+    });
+
+    if (
+      !currentInvitation ||
+      currentInvitation.expiresAt <= now ||
+      currentInvitation.revokedAt ||
+      currentInvitation.acceptedAt
+    ) {
+      throw new AppError(ERROR_CODES.NOT_FOUND, 'Invitation is invalid or expired.', 404);
+    }
+
+    if (currentInvitation.email.trim().toLowerCase() !== normalizedEmail) {
       throw new AppError(ERROR_CODES.FORBIDDEN, 'This invitation belongs to a different email address.', 403);
     }
 
     const existingMembership = await tx.membership.findUnique({
       where: {
         workspaceId_userId: {
-          workspaceId: invitation.workspaceId,
+          workspaceId: currentInvitation.workspaceId,
           userId,
         },
       },
@@ -69,7 +87,7 @@ export async function acceptInvitation(context: AuthenticatedContext, { token }:
 
     const claimed = await tx.invitation.updateMany({
       where: {
-        id: invitation.id,
+        id: currentInvitation.id,
         tokenHash,
         acceptedAt: null,
         revokedAt: null,
@@ -86,9 +104,9 @@ export async function acceptInvitation(context: AuthenticatedContext, { token }:
 
     return tx.membership.create({
       data: {
-        workspaceId: invitation.workspaceId,
+        workspaceId: currentInvitation.workspaceId,
         userId,
-        role: invitation.role,
+        role: currentInvitation.role,
       },
       include: {
         workspace: true,

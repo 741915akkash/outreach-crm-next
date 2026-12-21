@@ -46,3 +46,7 @@ next-env.d.ts
 # Express backend
 /server/node_modules/
 /server/dist/
+
+# Local database backups
+outreach_crm_backup.sql
+outreach_crm_data.sql

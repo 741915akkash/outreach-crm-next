@@ -21,6 +21,10 @@ export const EVENT_NAMES = {
   TASK_UPDATED: 'crm.task.updated',
   TASK_DELETED: 'crm.task.deleted',
   TASK_COMPLETED: 'crm.task.completed',
+
+  PIPELINE_CREATED: 'crm.pipeline.created',
+  PIPELINE_UPDATED: 'crm.pipeline.updated',
+  PIPELINE_DELETED: 'crm.pipeline.deleted',
 } as const;
 
 /**
@@ -214,6 +218,39 @@ export interface TaskCompletedPayload {
   title: string;
   completedAt: string;
 }
+/**
+ * Pipeline created event payload.
+ */
+export interface PipelineCreatedPayload {
+  id: number;
+  name: string;
+  stages: {
+    id: number;
+    name: string;
+    position: number;
+    color: string | null;
+  }[];
+  createdAt: string;
+  updatedAt: string;
+}
+
+/**
+ * Pipeline updated event payload.
+ */
+export interface PipelineUpdatedPayload {
+  id: number;
+  changes: {
+    name?: string;
+  };
+}
+
+/**
+ * Pipeline deleted event payload.
+ */
+export interface PipelineDeletedPayload {
+  id: number;
+  name: string;
+}
 
 /**
  * Maps each event name to its corresponding payload type.
@@ -236,6 +273,10 @@ export interface EventPayloadMap {
   [EVENT_NAMES.TASK_UPDATED]: TaskUpdatedPayload;
   [EVENT_NAMES.TASK_DELETED]: TaskDeletedPayload;
   [EVENT_NAMES.TASK_COMPLETED]: TaskCompletedPayload;
+
+  [EVENT_NAMES.PIPELINE_CREATED]: PipelineCreatedPayload;
+  [EVENT_NAMES.PIPELINE_UPDATED]: PipelineUpdatedPayload;
+  [EVENT_NAMES.PIPELINE_DELETED]: PipelineDeletedPayload;
 }
 
 /**
