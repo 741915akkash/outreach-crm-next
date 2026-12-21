@@ -27,7 +27,7 @@ function createEvent(type: string, object: unknown, created = stripeEventCreated
     data: {
       object,
     },
-  } as unknown as import('stripe').Event;
+  } as unknown as Parameters<typeof handleStripeEvent>[0];
 }
 
 function createCheckoutSession(overrides: Record<string, unknown> = {}) {

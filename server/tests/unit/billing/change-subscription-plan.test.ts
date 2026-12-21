@@ -158,7 +158,7 @@ describe('changeSubscriptionPlan', () => {
       ...organization,
       currentBillingSubscription: {
         ...organization.currentBillingSubscription,
-        provider: BillingProvider.MANUAL,
+        provider: 'MANUAL' as BillingProvider,
       },
     });
 
