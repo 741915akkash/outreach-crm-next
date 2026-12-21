@@ -106,6 +106,7 @@ model Organization {
   billingSubscriptions       BillingSubscription[]
   currentBillingSubscription BillingSubscription?     @relation("CurrentOrganizationSubscription", fields: [currentBillingSubscriptionId, id], references: [id, organizationId], onDelete: Restrict)
   ApiUsageBucket             ApiUsageBucket[]
+  checkoutAttempts           CheckoutAttempt[]
 
   @@unique([ownerUserId])
   @@unique([currentBillingSubscriptionId, id])
@@ -148,6 +149,16 @@ enum SubscriptionStatus {
   @@map("subscription_status")
 }
 
+enum CheckoutAttemptStatus {
+  CREATING
+  OPEN
+  COMPLETED
+  EXPIRED
+  FAILED
+
+  @@map("checkout_attempt_status")
+}
+
 enum BillingInterval {
   MONTH
   YEAR
@@ -187,7 +198,8 @@ model SubscriptionPlanPrice {
 
   subscriptionPlan SubscriptionPlan @relation(fields: [subscriptionPlanId], references: [id], onDelete: Restrict)
 
-  subscriptions BillingSubscription[]
+  subscriptions    BillingSubscription[]
+  checkoutAttempts CheckoutAttempt[]
 
   @@unique([id, subscriptionPlanId, provider])
   @@unique([provider, providerPriceId])
@@ -213,6 +225,30 @@ model BillingCustomer {
   @@map("billing_customers")
 }
 
+model CheckoutAttempt {
+  id                      String                @id @default(cuid())
+  organizationId          String
+  subscriptionPlanPriceId String
+  provider                BillingProvider
+  status                  CheckoutAttemptStatus @default(CREATING)
+
+  providerCheckoutSessionId String? @unique
+  idempotencyKey            String  @unique
+
+  expiresAt   DateTime?
+  completedAt DateTime?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  organization          Organization          @relation(fields: [organizationId], references: [id], onDelete: Restrict)
+  subscriptionPlanPrice SubscriptionPlanPrice @relation(fields: [subscriptionPlanPriceId], references: [id], onDelete: Restrict)
+
+  @@index([organizationId, status])
+  @@index([status, expiresAt])
+  @@map("checkout_attempts")
+}
+
 model BillingSubscription {
   id                      String @id @default(cuid())
   organizationId          String
@@ -220,9 +256,10 @@ model BillingSubscription {
   subscriptionPlanId      String
   subscriptionPlanPriceId String
 
-  provider               BillingProvider
-  providerSubscriptionId String
-  status                 SubscriptionStatus
+  provider                 BillingProvider
+  providerSubscriptionId   String
+  lastStripeEventCreatedAt BigInt?
+  status                   SubscriptionStatus
 
   currentPeriodStart DateTime?
   currentPeriodEnd   DateTime?
@@ -880,4 +917,35 @@ model ApiUsageReservation {
   @@index([status, expiresAt])
   @@index([finalizedAt])
   @@map("api_usage_reservations")
+}
+
+enum StripeWebhookEventStatus {
+  RECEIVED
+  PROCESSING
+  PROCESSED
+  FAILED
+
+  @@map("stripe_webhook_event_status")
+}
+
+model StripeWebhookEvent {
+  id            String                   @id @default(cuid())
+  stripeEventId String                   @unique
+  type          String
+  payload       Json
+  status        StripeWebhookEventStatus @default(RECEIVED)
+  attempts      Int                      @default(0)
+  receivedAt    DateTime                 @default(now())
+  processedAt   DateTime?
+  lastError     String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  lockedAt  DateTime?
+  lockToken String?
+
+  @@index([status, receivedAt])
+  @@index([status, lockedAt])
+  @@map("stripe_webhook_events")
 }
