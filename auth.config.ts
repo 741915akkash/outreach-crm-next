@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth';
 import { prismaAdapter } from 'better-auth/adapters/prisma';
-import { PrismaClient } from './src/generated/prisma/client';
+import { PrismaClient } from './server/src/generated/prisma/client.js';
 import { PrismaPg } from '@prisma/adapter-pg';
 
 const connectionString =

@@ -15,7 +15,7 @@ vi.mock('@server/shared/billing/stripe-client.js', () => ({
   }),
 }));
 
-import { Prisma } from '@/generated/prisma/client.js';
+import { Prisma } from '@server/generated/prisma/client.js';
 
 import { getTestOrganizationId } from '../../setup/test-organization.js';
 

@@ -1,0 +1,38 @@
+# Environment files and secrets
+.env
+.env.*
+!.env.example
+
+# Dependencies
+node_modules
+**/node_modules
+
+# Next.js
+.next
+**/.next
+out
+
+# Build output
+server/dist
+dist
+coverage
+
+# Generated Prisma client
+server/src/generated/prisma
+
+# Git
+.git
+.gitignore
+
+# Local development files
+*.log
+npm-debug.log*
+.DS_Store
+
+# Backups and database files
+*.sql
+*.dump
+*.bak
+
+# Docker
+compose.yaml

@@ -1,4 +1,4 @@
-import type { Prisma } from '@/generated/prisma/client.js';
+import type { Prisma } from '@server/generated/prisma/client.js';
 
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

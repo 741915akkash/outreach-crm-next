@@ -17,9 +17,9 @@
     "types": ["node"],
     "paths": {
       "@server/*": ["./src/*"],
-       "@/*": ["../src/*"]
+      "@/*": ["../src/*"]
     }
   },
-  "include": ["src/**/*.ts", "../src/generated/prisma/**/*.ts"],
+  "include": ["src/**/*.ts"],
   "exclude": ["node_modules", "dist"]
 }

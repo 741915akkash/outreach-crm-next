@@ -1,4 +1,4 @@
-import { BillingProvider, Prisma } from '@/generated/prisma/client.js';
+import { BillingProvider, Prisma } from '@server/generated/prisma/client.js';
 
 import { getStripeClient } from '../stripe-client.js';
 import { prisma } from '@server/shared/db/client.js';

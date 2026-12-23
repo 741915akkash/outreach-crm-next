@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { Prisma } from '@/generated/prisma/client.js';
+import { Prisma } from '@server/generated/prisma/client.js';
 
 import type { ExecutionContext } from '@server/shared/context/execution-context.js';
 import type { CreateLeadInput } from '../schemas/create-lead.schema.js';

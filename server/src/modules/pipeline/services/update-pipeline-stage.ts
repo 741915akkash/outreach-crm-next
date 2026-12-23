@@ -1,4 +1,4 @@
-import { Prisma } from '@/generated/prisma/client.js';
+import { Prisma } from '@server/generated/prisma/client.js';
 
 import type { UpdatePipelineStageInput } from '../schemas/update-pipeline-stage.schema.js';
 

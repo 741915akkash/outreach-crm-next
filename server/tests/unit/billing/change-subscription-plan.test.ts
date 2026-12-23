@@ -1,4 +1,4 @@
-import { BillingProvider, SubscriptionStatus } from '@/generated/prisma/client.js';
+import { BillingProvider, SubscriptionStatus } from '@server/generated/prisma/client.js';
 import { AppError } from '@server/shared/errors/app-error.js';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 

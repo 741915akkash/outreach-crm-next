@@ -1,4 +1,4 @@
-import { BillingProvider, CheckoutAttemptStatus, Prisma } from '@/generated/prisma/client.js';
+import { BillingProvider, CheckoutAttemptStatus, Prisma } from '@server/generated/prisma/client.js';
 
 import { createBillingCustomer } from '@server/shared/billing/services/create-billing-customer.js';
 import { getBillingCustomer } from '@server/shared/billing/services/get-billing-customer.js';
@@ -284,6 +284,7 @@ export async function createCheckoutSession({
     });
 
     if (
+      currentAttempt &&
       currentAttempt?.providerCheckoutSessionId === checkoutSession.id &&
       currentAttempt.status === CheckoutAttemptStatus.OPEN
     ) {
@@ -296,6 +297,7 @@ export async function createCheckoutSession({
     }
 
     if (
+      currentAttempt &&
       currentAttempt?.status === CheckoutAttemptStatus.COMPLETED &&
       currentAttempt.providerCheckoutSessionId === checkoutSession.id
     ) {

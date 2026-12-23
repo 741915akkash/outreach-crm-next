@@ -1,4 +1,4 @@
-import type { SubscriptionStatus } from '@/generated/prisma/client.js';
+import type { SubscriptionStatus } from '@server/generated/prisma/client.js';
 
 interface SubscriptionEntitlementPolicyInput {
   status: SubscriptionStatus;

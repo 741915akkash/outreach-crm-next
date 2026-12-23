@@ -1,4 +1,4 @@
-import type { WorkspaceRole } from '@/generated/prisma/enums.js';
+import type { WorkspaceRole } from '@server/generated/prisma/enums.js';
 
 export type WorkspaceContext = {
   workspaceId: string;

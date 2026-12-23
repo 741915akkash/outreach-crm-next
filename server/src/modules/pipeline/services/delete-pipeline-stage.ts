@@ -1,4 +1,4 @@
-import { Prisma } from '@/generated/prisma/client.js';
+import { Prisma } from '@server/generated/prisma/client.js';
 
 import { prisma } from '@server/shared/db/client.js';
 import { AppError } from '@server/shared/errors/app-error.js';

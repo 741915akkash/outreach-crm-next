@@ -1,4 +1,4 @@
-import type { Prisma } from '@/generated/prisma/client.js';
+import type { Prisma } from '@server/generated/prisma/client.js';
 
 import type { EventName } from '../contracts/event-types.js';
 import { subscriberRegistry } from '../subscribers/index.js';
