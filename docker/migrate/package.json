@@ -1,0 +1,10 @@
+
+{
+  "name": "outreach-crm-migrate",
+  "version": "1.0.0",
+  "private": true,
+  "dependencies": {
+    "prisma": "7.10.1",
+    "dotenv": "17.4.2"
+  }
+}

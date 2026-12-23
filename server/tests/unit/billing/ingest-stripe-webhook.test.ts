@@ -20,7 +20,7 @@ vi.mock('@server/shared/billing/stripe-client.js', () => ({
   getStripeClient: mocks.getStripeClient,
 }));
 
-import { Prisma } from '@/generated/prisma/client.js';
+import { Prisma } from '@server/generated/prisma/client.js';
 import { ingestStripeWebhook } from '@server/shared/billing/services/ingest-stripe-webhook.js';
 
 describe('ingestStripeWebhook', () => {

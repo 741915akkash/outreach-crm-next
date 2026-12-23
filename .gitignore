@@ -50,3 +50,4 @@ next-env.d.ts
 # Local database backups
 outreach_crm_backup.sql
 outreach_crm_data.sql
+server/src/generated/prisma/

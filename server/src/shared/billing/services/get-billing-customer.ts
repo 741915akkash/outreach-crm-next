@@ -1,4 +1,4 @@
-import { BillingProvider } from '@/generated/prisma/client.js';
+import { BillingProvider } from '@server/generated/prisma/client.js';
 
 import { prisma } from '@server/shared/db/client.js';
 import { AppError } from '@server/shared/errors/app-error.js';

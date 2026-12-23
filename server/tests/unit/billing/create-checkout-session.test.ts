@@ -1,4 +1,4 @@
-import { BillingProvider, CheckoutAttemptStatus, Prisma } from '@/generated/prisma/client.js';
+import { BillingProvider, CheckoutAttemptStatus, Prisma } from '@server/generated/prisma/client.js';
 
 import { createCheckoutSession } from '@server/shared/billing/services/create-checkout-session.js';
 import { createBillingCustomer } from '@server/shared/billing/services/create-billing-customer.js';

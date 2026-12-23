@@ -1,6 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
-import type { Prisma } from '@/generated/prisma/client.js';
+import type { Prisma } from '@server/generated/prisma/client.js';
 
 import { prisma } from '@server/shared/db/client.js';
 import { EVENT_NAMES } from '@server/shared/events/contracts/event-types.js';

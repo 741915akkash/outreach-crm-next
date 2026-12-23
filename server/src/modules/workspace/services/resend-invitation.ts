@@ -1,6 +1,6 @@
 import { randomBytes, createHash } from 'node:crypto';
 
-import { WorkspaceRole } from '@/generated/prisma/enums.js';
+import { WorkspaceRole } from '@server/generated/prisma/enums.js';
 
 import type { ExecutionContext } from '@server/shared/context/execution-context.js';
 import { prisma } from '@server/shared/db/client.js';

@@ -12,7 +12,7 @@ vi.mock('@server/shared/billing/stripe-client.js', () => ({
   getStripeClient: vi.fn(),
 }));
 
-import { BillingProvider, SubscriptionStatus } from '@/generated/prisma/client.js';
+import { BillingProvider, SubscriptionStatus } from '@server/generated/prisma/client.js';
 import { prisma } from '@server/shared/db/client.js';
 import { getStripeClient } from '@server/shared/billing/stripe-client.js';
 import { cancelSubscription } from '@server/shared/subscription/services/cancel-subscription.js';
