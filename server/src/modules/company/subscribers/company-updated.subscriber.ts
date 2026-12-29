@@ -2,15 +2,42 @@ import { prisma } from '@server/shared/db/client.js';
 import { EVENT_NAMES } from '@server/shared/events/contracts/event-types.js';
 import type { EventSubscriber } from '@server/shared/events/subscribers/event-subscriber.js';
 
-/**
- * Creates a company timeline activity when a company-updated event is processed.
- */
+const FIELD_LABELS: Record<string, string> = {
+  name: 'Name',
+  website: 'Website',
+  industry: 'Industry',
+  address: 'Address',
+  city: 'City',
+  state: 'State',
+  country: 'Country',
+};
+
 export const companyUpdatedSubscriber: EventSubscriber<typeof EVENT_NAMES.COMPANY_UPDATED> = {
   id: 'company-updated-activity',
   eventName: EVENT_NAMES.COMPANY_UPDATED,
 
   async handler(event) {
     await prisma.$transaction(async (tx) => {
+      const company = await tx.company.findFirst({
+        where: {
+          id: event.payload.id,
+          workspaceId: event.workspaceId,
+        },
+        select: {
+          id: true,
+          name: true,
+        },
+      });
+
+      const entityName = company?.name ?? event.payload.changes.name ?? 'Company';
+
+      const changes = Object.entries(event.payload.changes).map(([field, newValue]) => ({
+        field,
+        label: FIELD_LABELS[field] ?? field,
+        oldValue: event.payload.previous[field as keyof typeof event.payload.previous] ?? null,
+        newValue: newValue ?? null,
+      }));
+
       await tx.activity.createMany({
         data: [
           {
@@ -18,11 +45,15 @@ export const companyUpdatedSubscriber: EventSubscriber<typeof EVENT_NAMES.COMPAN
             createdByType: event.actor.type,
             createdById: event.actor.id,
             type: 'UPDATED',
-            content: `Company "${event.payload.changes.name ?? 'Company'}" was updated.`,
+            content: `Company "${entityName}" was updated.`,
             sourceEventId: event.eventId,
             metadata: {
-              companyId: event.payload.id,
-              changes: event.payload.changes,
+              entity: {
+                type: 'COMPANY',
+                id: event.payload.id,
+                name: entityName,
+              },
+              changes,
             },
           },
         ],
@@ -41,16 +72,6 @@ export const companyUpdatedSubscriber: EventSubscriber<typeof EVENT_NAMES.COMPAN
       if (!activity) {
         throw new Error(`Could not find activity for event "${event.eventId}".`);
       }
-
-      const company = await tx.company.findFirst({
-        where: {
-          id: event.payload.id,
-          workspaceId: event.workspaceId,
-        },
-        select: {
-          id: true,
-        },
-      });
 
       if (company) {
         await tx.activityCompany.createMany({

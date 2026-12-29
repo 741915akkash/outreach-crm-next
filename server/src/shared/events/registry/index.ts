@@ -15,6 +15,9 @@ import {
   taskDeletedDefinition,
   taskUpdatedDefinition,
   taskCompletedDefinition,
+  pipelineCreatedDefinition,
+  pipelineUpdatedDefinition,
+  pipelineDeletedDefinition,
 } from '../contracts/crm-event-definitions.js';
 
 /**
@@ -40,6 +43,10 @@ function createEventRegistry(): EventRegistry {
   registry.register(taskUpdatedDefinition);
   registry.register(taskDeletedDefinition);
   registry.register(taskCompletedDefinition);
+
+  registry.register(pipelineCreatedDefinition);
+  registry.register(pipelineUpdatedDefinition);
+  registry.register(pipelineDeletedDefinition);
 
   return registry;
 }

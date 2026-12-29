@@ -15,6 +15,9 @@ import {
   taskUpdatedPayloadSchema,
   taskDeletedPayloadSchema,
   taskCompletedPayloadSchema,
+  pipelineCreatedPayloadSchema,
+  pipelineUpdatedPayloadSchema,
+  pipelineDeletedPayloadSchema,
 } from './crm-event-schemas.js';
 
 import type { EventDefinition } from '../registry/event-registry.js';
@@ -116,3 +119,24 @@ export const taskCompletedDefinition = {
   description: 'Emitted when a task is completed.',
   payloadSchema: taskCompletedPayloadSchema,
 } satisfies EventDefinition<typeof EVENT_NAMES.TASK_COMPLETED>;
+
+export const pipelineCreatedDefinition = {
+  name: EVENT_NAMES.PIPELINE_CREATED,
+  version: 1,
+  description: 'Emitted when a pipeline is created.',
+  payloadSchema: pipelineCreatedPayloadSchema,
+} satisfies EventDefinition<typeof EVENT_NAMES.PIPELINE_CREATED>;
+
+export const pipelineUpdatedDefinition = {
+  name: EVENT_NAMES.PIPELINE_UPDATED,
+  version: 1,
+  description: 'Emitted when a pipeline is updated.',
+  payloadSchema: pipelineUpdatedPayloadSchema,
+} satisfies EventDefinition<typeof EVENT_NAMES.PIPELINE_UPDATED>;
+
+export const pipelineDeletedDefinition = {
+  name: EVENT_NAMES.PIPELINE_DELETED,
+  version: 1,
+  description: 'Emitted when a pipeline is deleted.',
+  payloadSchema: pipelineDeletedPayloadSchema,
+} satisfies EventDefinition<typeof EVENT_NAMES.PIPELINE_DELETED>;

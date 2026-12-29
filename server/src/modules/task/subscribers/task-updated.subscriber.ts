@@ -2,6 +2,17 @@ import { prisma } from '@server/shared/db/client.js';
 import { EVENT_NAMES } from '@server/shared/events/contracts/event-types.js';
 import type { EventSubscriber } from '@server/shared/events/subscribers/event-subscriber.js';
 
+const FIELD_LABELS: Record<string, string> = {
+  title: 'Task title',
+  description: 'Description',
+  priority: 'Priority',
+  dueDate: 'Due date',
+  assignedToId: 'Assignee',
+  leadId: 'Lead',
+  dealId: 'Deal',
+  visibility: 'Visibility',
+};
+
 export const taskUpdatedSubscriber: EventSubscriber<typeof EVENT_NAMES.TASK_UPDATED> = {
   id: 'task-updated-activity',
   eventName: EVENT_NAMES.TASK_UPDATED,
@@ -9,11 +20,9 @@ export const taskUpdatedSubscriber: EventSubscriber<typeof EVENT_NAMES.TASK_UPDA
   async handler(event) {
     // Completion has its own COMPLETED activity.
     // Exclude status and completedAt to avoid duplicate activities.
-    const changes = Object.fromEntries(
-      Object.entries(event.payload.changes).filter(([key]) => key !== 'status' && key !== 'completedAt'),
-    );
+    const entries = Object.entries(event.payload.changes).filter(([key]) => key !== 'status' && key !== 'completedAt');
 
-    if (Object.keys(changes).length === 0) return;
+    if (entries.length === 0) return;
 
     await prisma.$transaction(async (tx) => {
       const task = await tx.task.findFirst({
@@ -29,6 +38,15 @@ export const taskUpdatedSubscriber: EventSubscriber<typeof EVENT_NAMES.TASK_UPDA
         },
       });
 
+      const entityName = task?.title ?? event.payload.changes.title ?? 'Task';
+
+      const changes = entries.map(([field, newValue]) => ({
+        field,
+        label: FIELD_LABELS[field] ?? field,
+        oldValue: event.payload.previous[field as keyof typeof event.payload.previous] ?? null,
+        newValue: newValue ?? null,
+      }));
+
       await tx.activity.createMany({
         data: [
           {
@@ -36,10 +54,14 @@ export const taskUpdatedSubscriber: EventSubscriber<typeof EVENT_NAMES.TASK_UPDA
             createdByType: event.actor.type,
             createdById: event.actor.id,
             type: 'UPDATED',
-            content: `Task "${event.payload.changes.title ?? task?.title ?? 'Task'}" was updated.`,
+            content: `Task "${entityName}" was updated.`,
             sourceEventId: event.eventId,
             metadata: {
-              taskId: event.payload.id,
+              entity: {
+                type: 'TASK',
+                id: event.payload.id,
+                name: entityName,
+              },
               changes,
             },
           },

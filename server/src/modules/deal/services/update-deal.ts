@@ -272,23 +272,28 @@ export async function updateDeal(context: ExecutionContext, dealId: number, inpu
         },
       });
 
-      // Detect actual changes.
+      // Detect actual changes and capture their previous values.
       const changes: DealUpdatedPayload['changes'] = {};
+      const previous: DealUpdatedPayload['previous'] = {};
 
       if (input.name !== undefined && input.name !== existingDeal.name) {
         changes.name = input.name;
+        previous.name = existingDeal.name;
       }
 
       if (input.companyId !== undefined && input.companyId !== existingDeal.companyId) {
         changes.companyId = input.companyId;
+        previous.companyId = existingDeal.companyId;
       }
 
       if (pipelineId !== existingDeal.pipelineId) {
         changes.pipelineId = pipelineId;
+        previous.pipelineId = existingDeal.pipelineId;
       }
 
       if (stageId !== existingDeal.stageId) {
         changes.stageId = stageId;
+        previous.stageId = existingDeal.stageId;
       }
 
       if (input.value !== undefined) {
@@ -300,11 +305,13 @@ export async function updateDeal(context: ExecutionContext, dealId: number, inpu
 
         if (valueChanged) {
           changes.value = nextValue?.toString() ?? null;
+          previous.value = existingDeal.value?.toString() ?? null;
         }
       }
 
       if (input.currency !== undefined && input.currency !== existingDeal.currency) {
         changes.currency = input.currency;
+        previous.currency = existingDeal.currency;
       }
 
       if (input.expectedCloseDate !== undefined) {
@@ -316,11 +323,13 @@ export async function updateDeal(context: ExecutionContext, dealId: number, inpu
 
         if (dateChanged) {
           changes.expectedCloseDate = nextDate?.toISOString() ?? null;
+          previous.expectedCloseDate = existingDeal.expectedCloseDate?.toISOString() ?? null;
         }
       }
 
       if (input.description !== undefined && input.description !== existingDeal.description) {
         changes.description = input.description;
+        previous.description = existingDeal.description;
       }
 
       const operationId = randomUUID();
@@ -339,6 +348,7 @@ export async function updateDeal(context: ExecutionContext, dealId: number, inpu
           ...(context.initiatedByUserId ? { triggeredBy: context.initiatedByUserId } : {}),
           payload: {
             id: deal.id,
+            previous,
             changes,
           },
         });

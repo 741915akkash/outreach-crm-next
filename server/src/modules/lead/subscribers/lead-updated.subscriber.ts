@@ -2,6 +2,16 @@ import { prisma } from '@server/shared/db/client.js';
 import { EVENT_NAMES } from '@server/shared/events/contracts/event-types.js';
 import type { EventSubscriber } from '@server/shared/events/subscribers/event-subscriber.js';
 
+const FIELD_LABELS: Record<string, string> = {
+  name: 'Name',
+  email: 'Email',
+  phone: 'Phone',
+  companyId: 'Company',
+  pipelineId: 'Pipeline',
+  stageId: 'Stage',
+  sourceId: 'Source',
+};
+
 /**
  * Creates a lead timeline activity when a lead-updated event is processed.
  */
@@ -23,6 +33,15 @@ export const leadUpdatedSubscriber: EventSubscriber<typeof EVENT_NAMES.LEAD_UPDA
         },
       });
 
+      const entityName = lead?.name ?? event.payload.changes.name ?? 'Lead';
+
+      const changes = Object.entries(event.payload.changes).map(([field, newValue]) => ({
+        field,
+        label: FIELD_LABELS[field] ?? field,
+        oldValue: event.payload.previous[field as keyof typeof event.payload.previous] ?? null,
+        newValue: newValue ?? null,
+      }));
+
       await tx.activity.createMany({
         data: [
           {
@@ -30,11 +49,15 @@ export const leadUpdatedSubscriber: EventSubscriber<typeof EVENT_NAMES.LEAD_UPDA
             createdByType: event.actor.type,
             createdById: event.actor.id,
             type: 'UPDATED',
-            content: `Lead "${event.payload.changes.name ?? lead?.name ?? 'Lead'}" was updated.`,
+            content: `Lead "${entityName}" was updated.`,
             sourceEventId: event.eventId,
             metadata: {
-              leadId: event.payload.id,
-              changes: event.payload.changes,
+              entity: {
+                type: 'LEAD',
+                id: event.payload.id,
+                name: entityName,
+              },
+              changes,
             },
           },
         ],

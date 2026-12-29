@@ -7,19 +7,21 @@ export const emailVerification = {
   expiresIn: 60 * 60,
 
   sendVerificationEmail: async ({ user, url }: { user: { email: string; name: string }; url: string }) => {
-    await sendEmail({
-      to: user.email,
-      subject: 'Verify your Outreach CRM email',
-      text: [
-        `Hello ${user.name},`,
-        '',
-        'Please verify your email address using the link below:',
-        url,
-        '',
-        'This link expires in one hour.',
-      ].join('\n'),
-    }).catch((error) => {
-      console.error('Failed to send verification email:', error);
-    });
+    try {
+      await sendEmail({
+        to: user.email,
+        subject: 'Verify your Outreach CRM email',
+        text: [
+          `Hello ${user.name},`,
+          '',
+          'Please verify your email address using the link below:',
+          url,
+          '',
+          'This link expires in one hour.',
+        ].join('\n'),
+      });
+    } catch (error) {
+      console.error('[AUTH EMAIL] Failed to send verification email:', error);
+    }
   },
 };

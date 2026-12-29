@@ -145,33 +145,41 @@ export async function updateLead(context: ExecutionContext, leadId: number, inpu
       });
 
       const changes: LeadUpdatedPayload['changes'] = {};
+      const previous: LeadUpdatedPayload['previous'] = {};
 
       if (input.name !== undefined && input.name !== existingLead.name) {
         changes.name = input.name;
+        previous.name = existingLead.name;
       }
 
       if (input.email !== undefined && input.email !== existingLead.email) {
         changes.email = input.email;
+        previous.email = existingLead.email;
       }
 
       if (input.phone !== undefined && input.phone !== existingLead.phone) {
         changes.phone = input.phone;
+        previous.phone = existingLead.phone;
       }
 
       if (input.companyId !== undefined && input.companyId !== existingLead.companyId) {
         changes.companyId = input.companyId;
+        previous.companyId = existingLead.companyId;
       }
 
       if (input.pipelineId !== undefined && input.pipelineId !== existingLead.pipelineId) {
         changes.pipelineId = input.pipelineId;
+        previous.pipelineId = existingLead.pipelineId;
       }
 
       if (nextStageId !== undefined && nextStageId !== existingLead.stageId) {
         changes.stageId = nextStageId;
+        previous.stageId = existingLead.stageId;
       }
 
       if (input.sourceId !== undefined && input.sourceId !== existingLead.sourceId) {
         changes.sourceId = input.sourceId;
+        previous.sourceId = existingLead.sourceId;
       }
 
       if (Object.keys(changes).length > 0) {
@@ -188,6 +196,7 @@ export async function updateLead(context: ExecutionContext, leadId: number, inpu
           ...(context.initiatedByUserId ? { triggeredBy: context.initiatedByUserId } : {}),
           payload: {
             id: lead.id,
+            previous,
             changes,
           },
         });

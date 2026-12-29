@@ -1,12 +1,13 @@
 import { Prisma } from '@server/generated/prisma/client.js';
+import { randomUUID } from 'node:crypto';
 
 import type { ExecutionContext } from '@server/shared/context/execution-context.js';
 import type { UpdateCompanyInput } from '../schemas/update-company.schema.js';
+import type { CompanyUpdatedPayload } from '@server/shared/events/contracts/event-types.js';
 
 import { prisma } from '@server/shared/db/client.js';
 import { AppError } from '@server/shared/errors/app-error.js';
 import { ERROR_CODES } from '@server/shared/errors/error-codes.js';
-import { randomUUID } from 'node:crypto';
 import { EVENT_NAMES } from '@server/shared/events/contracts/event-types.js';
 import { createEvent } from '@server/shared/events/factory/event-factory.js';
 import { writeOutboxEvent } from '@server/shared/events/outbox/outbox-writer.js';
@@ -74,12 +75,47 @@ export async function updateCompany(context: ExecutionContext, companyId: number
 
       const company = companies[0];
 
-      const changes: Record<string, unknown> = {};
+      const changes: CompanyUpdatedPayload['changes'] = {};
+      const previous: CompanyUpdatedPayload['previous'] = {};
 
-      for (const key of Object.keys(input) as (keyof UpdateCompanyInput)[]) {
-        if (input[key] !== existingCompany[key]) {
-          changes[key] = input[key];
-        }
+      if (input.name !== undefined && input.name !== existingCompany.name) {
+        changes.name = input.name;
+        previous.name = existingCompany.name;
+      }
+
+      if (input.website !== undefined && input.website !== existingCompany.website) {
+        changes.website = input.website;
+        previous.website = existingCompany.website;
+      }
+
+      if (input.industry !== undefined && input.industry !== existingCompany.industry) {
+        changes.industry = input.industry;
+        previous.industry = existingCompany.industry;
+      }
+
+      if (input.address !== undefined && input.address !== existingCompany.address) {
+        changes.address = input.address;
+        previous.address = existingCompany.address;
+      }
+
+      if (input.city !== undefined && input.city !== existingCompany.city) {
+        changes.city = input.city;
+        previous.city = existingCompany.city;
+      }
+
+      if (input.state !== undefined && input.state !== existingCompany.state) {
+        changes.state = input.state;
+        previous.state = existingCompany.state;
+      }
+
+      if (input.country !== undefined && input.country !== existingCompany.country) {
+        changes.country = input.country;
+        previous.country = existingCompany.country;
+      }
+
+      if (input.description !== undefined && input.description !== existingCompany.description) {
+        changes.description = input.description;
+        previous.description = existingCompany.description;
       }
 
       if (Object.keys(changes).length > 0) {
@@ -96,6 +132,7 @@ export async function updateCompany(context: ExecutionContext, companyId: number
           ...(context.initiatedByUserId ? { triggeredBy: context.initiatedByUserId } : {}),
           payload: {
             id: company.id,
+            previous,
             changes,
           },
         });

@@ -11,6 +11,37 @@ export const dealStageChangedSubscriber: EventSubscriber<typeof EVENT_NAMES.DEAL
 
   async handler(event) {
     await prisma.$transaction(async (tx) => {
+      const deal = await tx.deal.findFirst({
+        where: {
+          id: event.payload.id,
+          workspaceId: event.workspaceId,
+        },
+        select: {
+          id: true,
+          name: true,
+        },
+      });
+
+      const stages = await tx.pipelineStage.findMany({
+        where: {
+          id: {
+            in: [event.payload.previousStageId, event.payload.newStageId],
+          },
+        },
+        select: {
+          id: true,
+          name: true,
+        },
+      });
+
+      const previousStage = stages.find((stage) => stage.id === event.payload.previousStageId);
+
+      const newStage = stages.find((stage) => stage.id === event.payload.newStageId);
+
+      const previousStageName = previousStage?.name ?? String(event.payload.previousStageId);
+      const newStageName = newStage?.name ?? String(event.payload.newStageId);
+      const entityName = deal?.name ?? 'Deal';
+
       await tx.activity.createMany({
         data: [
           {
@@ -18,12 +49,25 @@ export const dealStageChangedSubscriber: EventSubscriber<typeof EVENT_NAMES.DEAL
             createdByType: event.actor.type,
             createdById: event.actor.id,
             type: 'STAGE_CHANGED',
-            content: 'Deal stage was changed.',
+            content:
+              previousStage && newStage
+                ? `Deal moved from "${previousStage.name}" to "${newStage.name}".`
+                : 'Deal stage was changed.',
             sourceEventId: event.eventId,
             metadata: {
-              dealId: event.payload.id,
-              previousStageId: event.payload.previousStageId,
-              newStageId: event.payload.newStageId,
+              entity: {
+                type: 'DEAL',
+                id: event.payload.id,
+                name: entityName,
+              },
+              changes: [
+                {
+                  field: 'stageId',
+                  label: 'Stage',
+                  oldValue: previousStageName,
+                  newValue: newStageName,
+                },
+              ],
             },
           },
         ],
@@ -43,44 +87,7 @@ export const dealStageChangedSubscriber: EventSubscriber<typeof EVENT_NAMES.DEAL
         throw new Error(`Could not find activity for event "${event.eventId}".`);
       }
 
-      const deal = await tx.deal.findFirst({
-        where: {
-          id: event.payload.id,
-          workspaceId: event.workspaceId,
-        },
-        select: {
-          id: true,
-        },
-      });
-
       if (deal) {
-        const stages = await tx.pipelineStage.findMany({
-          where: {
-            id: {
-              in: [event.payload.previousStageId, event.payload.newStageId],
-            },
-          },
-          select: {
-            id: true,
-            name: true,
-          },
-        });
-
-        const previousStage = stages.find((stage) => stage.id === event.payload.previousStageId);
-
-        const newStage = stages.find((stage) => stage.id === event.payload.newStageId);
-
-        if (previousStage && newStage) {
-          await tx.activity.update({
-            where: {
-              id: activity.id,
-            },
-            data: {
-              content: `Deal moved from "${previousStage.name}" to "${newStage.name}".`,
-            },
-          });
-        }
-
         await tx.activityDeal.createMany({
           data: [
             {

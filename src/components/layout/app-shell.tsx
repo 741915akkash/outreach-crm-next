@@ -5,6 +5,7 @@ import { usePathname } from 'next/navigation';
 
 import { AppHeader } from '@/components/layout/app-header';
 import { AppSidebar } from '@/components/layout/app-sidebar';
+import { AppHeaderActionProvider } from '@/components/layout/app-header-action-context';
 
 type AppShellProps = {
   children: React.ReactNode;
@@ -13,9 +14,10 @@ type AppShellProps = {
 
 type PageHeaderProps = {
   onMenuClick: () => void;
+  onAction?: () => void;
 };
 
-function PageHeader({ onMenuClick }: PageHeaderProps) {
+function PageHeader({ onMenuClick, onAction }: PageHeaderProps) {
   const pathname = usePathname();
 
   let pageTitle = 'Dashboard';
@@ -47,11 +49,12 @@ function PageHeader({ onMenuClick }: PageHeaderProps) {
       break;
   }
 
-  return <AppHeader onMenuClick={onMenuClick} title={pageTitle} actionLabel={actionLabel} />;
+  return <AppHeader onMenuClick={onMenuClick} title={pageTitle} onAction={onAction} actionLabel={actionLabel} />;
 }
 
 export function AppShell({ children, workspaceId }: AppShellProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [headerAction, setHeaderAction] = useState<(() => void) | undefined>();
 
   return (
     <div className="min-h-screen bg-gray-50">
@@ -84,15 +87,17 @@ export function AppShell({ children, workspaceId }: AppShellProps) {
         )}
 
         {/* Main content */}
-        <div className="flex min-w-0 flex-1 flex-col">
-          <Suspense fallback={<AppHeader onMenuClick={() => setMobileOpen(true)} title="Dashboard" />}>
-            <PageHeader onMenuClick={() => setMobileOpen(true)} />
-          </Suspense>
+        <AppHeaderActionProvider setAction={setHeaderAction}>
+          <div className="flex min-w-0 flex-1 flex-col">
+            <Suspense fallback={<AppHeader onMenuClick={() => setMobileOpen(true)} title="Dashboard" />}>
+              <PageHeader onMenuClick={() => setMobileOpen(true)} onAction={headerAction} />
+            </Suspense>
 
-          <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
-            <div className="mx-auto w-full max-w-[1600px] min-w-0">{children}</div>
-          </main>
-        </div>
+            <main className="min-w-0 flex-1 p-4 sm:p-6 lg:p-8">
+              <div className="mx-auto w-full max-w-[1600px] min-w-0">{children}</div>
+            </main>
+          </div>
+        </AppHeaderActionProvider>
       </div>
     </div>
   );

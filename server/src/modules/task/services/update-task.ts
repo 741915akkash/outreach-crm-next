@@ -202,23 +202,24 @@ export async function updateTask(context: ExecutionContext, taskId: number, inpu
           return task;
         }
 
-        // Detect actual changes.
+        // Detect actual changes and capture previous values.
+        // Status and completedAt remain the responsibility of TASK_COMPLETED.
         const changes: TaskUpdatedPayload['changes'] = {};
+        const previous: TaskUpdatedPayload['previous'] = {};
 
         if (input.title !== undefined && input.title !== existingTask.title) {
           changes.title = input.title;
+          previous.title = existingTask.title;
         }
 
         if (input.description !== undefined && input.description !== existingTask.description) {
           changes.description = input.description;
-        }
-
-        if (input.status !== undefined && input.status !== existingTask.status) {
-          changes.status = input.status;
+          previous.description = existingTask.description;
         }
 
         if (input.priority !== undefined && input.priority !== existingTask.priority) {
           changes.priority = input.priority;
+          previous.priority = existingTask.priority;
         }
 
         if (input.dueDate !== undefined) {
@@ -230,27 +231,28 @@ export async function updateTask(context: ExecutionContext, taskId: number, inpu
 
           if (dueDateChanged) {
             changes.dueDate = nextDueDate?.toISOString() ?? null;
+            previous.dueDate = existingTask.dueDate?.toISOString() ?? null;
           }
         }
 
         if (input.assignedToId !== undefined && input.assignedToId !== existingTask.assignedToId) {
           changes.assignedToId = input.assignedToId;
+          previous.assignedToId = existingTask.assignedToId;
         }
 
         if (input.leadId !== undefined && input.leadId !== existingTask.leadId) {
           changes.leadId = input.leadId;
+          previous.leadId = existingTask.leadId;
         }
 
         if (input.dealId !== undefined && input.dealId !== existingTask.dealId) {
           changes.dealId = input.dealId;
+          previous.dealId = existingTask.dealId;
         }
 
         if (input.visibility !== undefined && input.visibility !== existingTask.visibility) {
           changes.visibility = input.visibility;
-        }
-
-        if (task.completedAt?.getTime() !== existingTask.completedAt?.getTime()) {
-          changes.completedAt = task.completedAt?.toISOString() ?? null;
+          previous.visibility = existingTask.visibility;
         }
 
         const operationId = randomUUID();
@@ -269,6 +271,7 @@ export async function updateTask(context: ExecutionContext, taskId: number, inpu
             ...(context.initiatedByUserId ? { triggeredBy: context.initiatedByUserId } : {}),
             payload: {
               id: task.id,
+              previous,
               changes,
             },
           });

@@ -2,6 +2,16 @@ import { prisma } from '@server/shared/db/client.js';
 import { EVENT_NAMES } from '@server/shared/events/contracts/event-types.js';
 import type { EventSubscriber } from '@server/shared/events/subscribers/event-subscriber.js';
 
+const FIELD_LABELS: Record<string, string> = {
+  name: 'Deal name',
+  value: 'Value',
+  currency: 'Currency',
+  expectedCloseDate: 'Expected close date',
+  description: 'Description',
+  probability: 'Probability',
+  leadId: 'Lead',
+};
+
 export const dealUpdatedSubscriber: EventSubscriber<typeof EVENT_NAMES.DEAL_UPDATED> = {
   id: 'deal-updated-activity',
   eventName: EVENT_NAMES.DEAL_UPDATED,
@@ -9,11 +19,9 @@ export const dealUpdatedSubscriber: EventSubscriber<typeof EVENT_NAMES.DEAL_UPDA
   async handler(event) {
     // Stage changes have their own STAGE_CHANGED activity.
     // Exclude stageId and pipelineId to avoid duplicate activities.
-    const changes = Object.fromEntries(
-      Object.entries(event.payload.changes).filter(([key]) => key !== 'stageId' && key !== 'pipelineId'),
-    );
+    const entries = Object.entries(event.payload.changes).filter(([key]) => key !== 'stageId' && key !== 'pipelineId');
 
-    if (Object.keys(changes).length === 0) return;
+    if (entries.length === 0) return;
 
     await prisma.$transaction(async (tx) => {
       const deal = await tx.deal.findFirst({
@@ -27,6 +35,15 @@ export const dealUpdatedSubscriber: EventSubscriber<typeof EVENT_NAMES.DEAL_UPDA
         },
       });
 
+      const entityName = deal?.name ?? event.payload.changes.name ?? 'Deal';
+
+      const changes = entries.map(([field, newValue]) => ({
+        field,
+        label: FIELD_LABELS[field] ?? field,
+        oldValue: event.payload.previous[field as keyof typeof event.payload.previous] ?? null,
+        newValue: newValue ?? null,
+      }));
+
       await tx.activity.createMany({
         data: [
           {
@@ -34,10 +51,14 @@ export const dealUpdatedSubscriber: EventSubscriber<typeof EVENT_NAMES.DEAL_UPDA
             createdByType: event.actor.type,
             createdById: event.actor.id,
             type: 'UPDATED',
-            content: `Deal "${event.payload.changes.name ?? deal?.name ?? 'Deal'}" was updated.`,
+            content: `Deal "${entityName}" was updated.`,
             sourceEventId: event.eventId,
             metadata: {
-              dealId: event.payload.id,
+              entity: {
+                type: 'DEAL',
+                id: event.payload.id,
+                name: entityName,
+              },
               changes,
             },
           },

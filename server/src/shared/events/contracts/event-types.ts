@@ -48,6 +48,15 @@ export interface LeadCreatedPayload {
  */
 export interface LeadUpdatedPayload {
   id: number;
+  previous: {
+    name?: string;
+    companyId?: number | null;
+    email?: string | null;
+    phone?: string | null;
+    pipelineId?: number | null;
+    stageId?: number | null;
+    sourceId?: number | null;
+  };
   changes: {
     name?: string;
     companyId?: number | null;
@@ -91,6 +100,16 @@ export interface CompanyCreatedPayload {
  */
 export interface CompanyUpdatedPayload {
   id: number;
+  previous: {
+    name?: string;
+    website?: string | null;
+    industry?: string | null;
+    address?: string | null;
+    city?: string | null;
+    state?: string | null;
+    country?: string | null;
+    description?: string | null;
+  };
   changes: {
     name?: string;
     website?: string | null;
@@ -134,6 +153,16 @@ export interface DealCreatedPayload {
  */
 export interface DealUpdatedPayload {
   id: number;
+  previous: {
+    name?: string;
+    companyId?: number | null;
+    pipelineId?: number;
+    stageId?: number;
+    value?: string | null;
+    currency?: string | null;
+    expectedCloseDate?: string | null;
+    description?: string | null;
+  };
   changes: {
     name?: string;
     companyId?: number | null;
@@ -188,6 +217,18 @@ export interface TaskCreatedPayload {
  */
 export interface TaskUpdatedPayload {
   id: number;
+  previous: {
+    title?: string;
+    description?: string | null;
+    status?: 'TODO' | 'IN_PROGRESS' | 'DONE';
+    priority?: 'P1' | 'P2' | 'P3';
+    dueDate?: string | null;
+    completedAt?: string | null;
+    assignedToId?: string;
+    leadId?: number | null;
+    dealId?: number | null;
+    visibility?: 'EVERYONE' | 'PRIVATE';
+  };
   changes: {
     title?: string;
     description?: string | null;
