@@ -147,7 +147,26 @@ export async function getDashboard(context: ExecutionContext) {
     }),
 
     prisma.activity.findMany({
-      where: { workspaceId },
+      where: {
+        workspaceId,
+        ...(context.workspace.role !== 'OWNER'
+          ? {
+              NOT: {
+                tasks: {
+                  some: {
+                    task: {
+                      is: {
+                        visibility: 'PRIVATE',
+                        createdById: { not: userId },
+                        assignedToId: { not: userId },
+                      },
+                    },
+                  },
+                },
+              },
+            }
+          : {}),
+      },
       orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
       take: 10,
       select: {
