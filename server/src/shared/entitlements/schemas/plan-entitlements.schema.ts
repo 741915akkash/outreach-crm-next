@@ -42,15 +42,17 @@ export const entitlementFeaturesSchema = z
   })
   .strict();
 
+const entitlementLimitSchema = z.number().int().nonnegative().nullable();
+
 export const entitlementLimitsSchema = z
   .object({
-    workspaces: z.number().int().nonnegative(),
-    membersPerWorkspace: z.number().int().nonnegative(),
-    leadsPerWorkspace: z.number().int().nonnegative(),
-    companiesPerWorkspace: z.number().int().nonnegative(),
-    dealsPerWorkspace: z.number().int().nonnegative(),
-    pipelinesPerWorkspace: z.number().int().nonnegative(),
-    apiRequestsPerMonth: z.number().int().nonnegative(),
+    workspaces: entitlementLimitSchema,
+    membersPerWorkspace: entitlementLimitSchema,
+    leadsPerWorkspace: entitlementLimitSchema,
+    companiesPerWorkspace: entitlementLimitSchema,
+    dealsPerWorkspace: entitlementLimitSchema,
+    pipelinesPerWorkspace: entitlementLimitSchema,
+    apiRequestsPerMonth: entitlementLimitSchema,
   })
   .strict();
 
