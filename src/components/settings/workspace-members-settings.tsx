@@ -101,17 +101,29 @@ export function WorkspaceMembersSettings() {
     setError(null);
 
     try {
-      const [membersResult, invitationsResult, workspacesResult] = await Promise.all([
+      // Load members and workspace membership independently of invitations.
+      const [membersResult, workspacesResult] = await Promise.all([
         apiRequest<MembersResponse>(`/workspaces/${encodeURIComponent(workspaceId)}/members`),
-        apiRequest<InvitationsResponse>(`/workspaces/${encodeURIComponent(workspaceId)}/invitations`),
         apiRequest<WorkspacesResponse>('/workspaces'),
       ]);
 
       const currentMembership = workspacesResult.workspaces.find((item) => item.workspace.id === workspaceId);
 
+      const role = currentMembership?.role ?? null;
+
       setMembers(membersResult.members);
-      setInvitations(invitationsResult.invitations);
-      setCurrentRole(currentMembership?.role ?? null);
+      setCurrentRole(role);
+
+      // Only OWNER and ADMIN can access pending invitations.
+      if (role === 'OWNER' || role === 'ADMIN') {
+        const invitationsResult = await apiRequest<InvitationsResponse>(
+          `/workspaces/${encodeURIComponent(workspaceId)}/invitations`,
+        );
+
+        setInvitations(invitationsResult.invitations);
+      } else {
+        setInvitations([]);
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to load workspace members.');
     } finally {

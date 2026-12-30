@@ -4,8 +4,9 @@ import { useState } from 'react';
 import { Building2, Users, UserRound, Bell, ShieldCheck, ChevronRight, Camera, Save, Mail, Lock } from 'lucide-react';
 
 import { WorkspaceMembersSettings } from '@/components/settings/workspace-members-settings';
+import { RolesPermissionsSettings } from '@/components/settings/roles-permissions-settings';
 
-type SettingsSection = 'workspace' | 'members' | 'profile' | 'preferences' | 'security';
+type SettingsSection = 'workspace' | 'members' | 'permissions' | 'profile' | 'preferences' | 'security';
 
 const settingsNavigation = [
   {
@@ -19,6 +20,12 @@ const settingsNavigation = [
     label: 'Members',
     description: 'Manage members and roles',
     icon: Users,
+  },
+  {
+    id: 'permissions' as const,
+    label: 'Roles & Permissions',
+    description: 'View role-based access rules',
+    icon: ShieldCheck,
   },
   {
     id: 'profile' as const,
@@ -170,6 +177,9 @@ export default function SettingsPage() {
 
           {/* Members */}
           {activeSection === 'members' && <WorkspaceMembersSettings />}
+
+          {/* Roles & Permissions */}
+          {activeSection === 'permissions' && <RolesPermissionsSettings />}
 
           {/* Profile */}
           {activeSection === 'profile' && (
